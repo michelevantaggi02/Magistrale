@@ -1,4 +1,4 @@
-1# 0. Notazione e Concetti Fondamentali
+# 0. Notazione e Concetti Fondamentali
 
 Prima di addentrarci nello studio degli algoritmi di Machine Learning, dobbiamo fissare con precisione la notazione matematica e le definizioni fondamentali che utilizzeremo lungo tutto il corso.
 
@@ -1344,8 +1344,7 @@ Le contromisure consistono nell'applicare trasformazioni non lineari stabilizzat
 
 La sensibilità quadratica della loss rende la regressione lineare vulnerabile alle singole anomalie campionarie. È essenziale distinguere tra tre categorie distinte di punti anomali:
 
-![[fig_4_8a_dati_regolari.png|center small]] ![[fig_4_8b_outlier.png|center small]]
-![[fig_4_8c_hlp_allineato.png|center small]] ![[fig_4_8d_hlp_outlier_influent.png|center small]]
+![[fig_4_8_tassonomia_outlier_hlp.svg|center big]]
 
 - __Punto Regolare__ (figura in alto a sinistra): presenta feature prossime al baricentro dei dati e un residuo modesto compatibile con la varianza del rumore.
 - __Outlier Semplice__ (figura in alto a destra): un'osservazione il cui valore target $t_i$ è inusuale rispetto al valore atteso del modello, generando un residuo elevato $|e_i|$, pur presentando un vettore di feature $\mathbf{x}_i$ tipico. Gli outlier semplici alterano la stima della varianza $s^2$ gonfiando gli errori standard dei coefficienti, ma esercitano un impatto trascurabile sulla pendenza della retta di regressione.
