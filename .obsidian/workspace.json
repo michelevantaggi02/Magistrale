@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Anno 1/Machine Learning/3. Regressione Lineare.md",
+                "file": "Anno 1/Machine Learning/4. Algoritmi di Classificazione.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "3. Regressione Lineare"
+              "title": "4. Algoritmi di Classificazione"
             }
           },
           {
@@ -27,12 +27,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Anno 2/Autonomous Robotics/note/lezione_30.md",
+                "file": "Anno 2/Autonomous Robotics/note/lezione_31.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "lezione_30"
+              "title": "lezione_31"
             }
           },
           {
@@ -223,8 +223,22 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "6e19a07923072cbc",
+  "active": "404bed9e5079528d",
   "lastOpenFiles": [
+    "Anno 1/Machine Learning/3. Regressione Lineare.md",
+    "Anno 1/Machine Learning/4. Algoritmi di Classificazione.md",
+    "Anno 1/Machine Learning/immagini/fig_ex_4_bayesian_error_rate.svg",
+    "Anno 1/Machine Learning/0. Notazione e Concetti Fondamentali.md",
+    "Anno 1/Machine Learning/GUIDA_APPUNTI_MACHINE_LEARNING.md",
+    "Anno 1/Machine Learning/B. Apprendimento Non Supervisionato.md",
+    "Anno 1/Machine Learning/C. PCA e ICA.md",
+    "Anno 1/Machine Learning/A. Reti Neurali.md",
+    "Anno 1/Machine Learning/9. Support Vector Machines.md",
+    "Anno 1/Machine Learning/7. Model Selection e Model Assessment.md",
+    "Anno 1/Machine Learning/8. Regressione Ridge e Lasso.md",
+    "Anno 1/Machine Learning/6. Metodo dei Moltiplicatori di Lagrange.md",
+    "Anno 1/Machine Learning/5. Modelli Generativi per la Classificazione.md",
+    "Anno 2/Autonomous Robotics/note/lezione_31.md",
     "Anno 2/Autonomous Robotics/note/lezione_30.md",
     "Anno 2/Autonomous Robotics/note/lezione_28.md",
     "Anno 2/Autonomous Robotics/note/lezione_27.md",
@@ -238,33 +252,19 @@
     "Anno 2/Autonomous Robotics/immagini/slide_23_graphslam_measurement_arc_matrix.png",
     "Anno 2/Autonomous Robotics/immagini/slide_23_factor_graph_bipartite.png",
     "Anno 2/Autonomous Robotics/immagini/slide_23_full_slam_graph_landmarks.png",
-    "Anno 2/Autonomous Robotics/immagini/slide_23_pose_graph_loop_closure.png",
     "Anno 2/Autonomous Robotics/note/lezione_23.md",
-    "Anno 1/Machine Learning/3. Regressione Lineare.md",
-    "Anno 1/Machine Learning/4. Algoritmi di Classificazione.md",
     "Anno 2/Deep Learning And Robot Perception/note/lezione_Reinforcement.md",
     "Anno 2/Deep Learning And Robot Perception/dispense",
-    "Anno 1/Machine Learning/5. Modelli Generativi per la Classificazione.md",
-    "Anno 1/Machine Learning/GUIDA_APPUNTI_MACHINE_LEARNING.md",
     "Anno 2/Deep Learning And Robot Perception/12. Architetture CNN Avanzate, Modelli Efficienti e ConvNeXt.md",
     "Anno 2/Autonomous Robotics/12. SLAM con Griglie di Occupazione e GMapping.md",
     "Anno 2/Autonomous Robotics/zz. Argomenti extra.md",
     "Anno 2/Autonomous Robotics/note/lezione_24.md",
-    "Anno 1/Machine Learning/B. Apprendimento Non Supervisionato.md",
     "scratch/make_fig_4_8_svg.py",
     "Anno 1/Machine Learning/1. Introduzione al Supervised Learning.md",
     "Anno 1/Machine Learning/2. Teoria della Probabilita.md",
-    "Anno 1/Machine Learning/0. Notazione e Concetti Fondamentali.md",
-    "Anno 1/export/md/Machine Learning-merged.md",
     "Anno 1/export/pdf/Machine Learning-merged.pdf",
-    "Anno 1/Machine Learning/A. Reti Neurali.md",
     "Anno 1/export/pdf/A. Reti Neurali.pdf",
     "scratch/make_fig_ex_3_svg.py",
-    "Guida alla Redazione degli Appunti di Machine Learning.md",
-    "Anno 2/Deep Learning And Robot Perception/note/lezione_3.md",
-    "Anno 2/Deep Learning And Robot Perception/note/lezione_17.md",
-    "Anno 1/export/md/Information and Estimation Theory-merged.md",
-    "ciao.md",
     "Anno 1/export/pdf/Information and Estimation Theory-merged.pdf",
     "scratch/__pycache__/generate_all_corrected_figures.cpython-314.pyc",
     "scratch/audit_corrected_figures.py",

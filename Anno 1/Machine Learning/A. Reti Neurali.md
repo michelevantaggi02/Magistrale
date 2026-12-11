@@ -152,24 +152,52 @@ $$
 
 A causa delle molteplici composizioni non lineari, la funzione di costo $L(\mathbf{w})$ delle reti neurali è fortemente __non convessa__: la superficie di errore presenta una complessa topologia caratterizzata da minimi locali multipli, simmetrie di permutazione tra neuroni, punti di sella e ampi plateaux a gradiente debole. Non esiste alcuna soluzione analitica in forma chiusa (a differenza dei minimi quadrati ordinari o di Ridge Regression).
 
-Dobbiamo quindi ricorrere ad algoritmi iterativi basati sulla discesa lungo il gradiente:
+Dobbiamo quindi ricorrere ad algoritmi iterativi basati sulla discesa lungo il gradiente, il più diffuso dei quali per le reti neurali è la __Discesa Stocastica del Gradiente__ (__Stochastic Gradient Descent__, __SGD__) per la sua elevata efficienza computazionale.
 
 ```mermaid
 flowchart LR
-    Batch["Batch Gradient Descent<br/>Somma su tutti gli N campioni"] --> Slow["O(N) per singolo step<br/>Stabile ma proibitivo su big data"]
-    SGD["Stochastic Gradient Descent<br/>Campione singolo casuale"] --> Fast["O(1) per step<br/>Aggiornamento immediato, traiettoria rumorosa"]
-    Mini["Mini-Batch Gradient Descent<br/>Blocco di B campioni (es. 32-256)"] --> Opt["Compromesso ideale<br/>Massimo parallelismo GPU e varianza ridotta"]
+    Batch["Batch Gradient Descent<br/>Somma su tutti gli N campioni"] --> Slow["Costo elevato per iterazione<br/>Aggiornamento sull'intero dataset"]
+    SGD["SGD a Campione Singolo<br/>Un campione casuale per step"] --> Fast["Aggiornamento immediato<br/>Alta varianza della traiettoria"]
+    Mini["Mini-Batch SGD<br/>Blocco casuale di B campioni"] --> Opt["Versione più diffusa<br/>Convergenza simile a GD e alta efficienza"]
 ```
 
-Nella variante della __Discesa Stocastica del Gradiente__ (__SGD__), a ogni iterazione estraiamo casualmente un singolo campione $(\mathbf{x}^{(i)}, \mathbf{t}^{(i)})$ e aggiorniamo il vettore globale dei parametri $\mathbf{w}$ lungo la direzione di massima discesa locale:
+Nella formulazione base di __SGD a campione singolo__, a ogni iterazione $i = 0, \dots, n_{\text{iter}}-1$ estraiamo casualmente un solo campione $(\mathbf{x}^{(i)}, t^{(i)})$ dal dataset di addestramento e aggiorniamo i pesi nella direzione opposta al gradiente della perdita calcolata su quel campione:
 
-$$
-\mathbf{w} \leftarrow \mathbf{w} - \alpha \nabla_{\mathbf{w}} L^{(i)}(\mathbf{w})
-$$
+```pseudo
+\begin{algorithm}
+\caption{Stochastic Gradient Descent (SGD) a Campione Singolo}
+\begin{algorithmic}
+\REQUIRE Dataset di addestramento $\mathcal{D}_{\text{training}}$, learning rate $\alpha > 0$, numero massimo di iterazioni $n_{\text{iter}}$
+\ENSURE Vettore dei pesi addestrato $\mathbf{w}$
+\STATE Inizializzazione casuale di $\mathbf{w}$
+\FOR{$i = 0$ \TO $n_{\text{iter}} - 1$}
+    \STATE Estrai casualmente un campione $(\mathbf{x}^{(i)}, t^{(i)})$ da $\mathcal{D}_{\text{training}}$
+    \STATE $\mathbf{w} \leftarrow \mathbf{w} - \alpha \nabla_{\mathbf{w}} \frac{1}{2}\left(h_{\mathbf{w}}(\mathbf{x}^{(i)}) - t^{(i)}\right)^2$
+\ENDFOR
+\RETURN $\mathbf{w}$
+\end{algorithmic}
+\end{algorithm}
+```
 
-dove $\alpha > 0$ è il tasso di apprendimento (_learning rate_).
+Nella variante più utilizzata (__Mini-Batch SGD__), a ogni iterazione campioniamo casualmente senza reinserimento un blocco (_batch_) di $B$ campioni e aggiorniamo i parametri mediante la media dei rispettivi gradienti. Questa versione possiede proprietà di convergenza analoghe a quelle del Gradient Descent standard risultando molto più efficiente sul piano computazionale.
 
-L'intero impianto algoritmico dipende dalla nostra capacità di calcolare il gradiente $\nabla_{\mathbf{w}} L^{(i)}(\mathbf{w})$ in modo esatto ed estremamente rapido. Questo calcolo è svolto dall'algoritmo di __Backpropagation__.
+```pseudo
+\begin{algorithm}
+\caption{Stochastic Gradient Descent (SGD) a Mini-Batch}
+\begin{algorithmic}
+\REQUIRE Dataset di addestramento $\mathcal{D}_{\text{training}}$, learning rate $\alpha > 0$, dimensione del batch $B$, numero massimo di iterazioni $n_{\text{iter}}$
+\ENSURE Vettore dei pesi addestrato $\mathbf{w}$
+\STATE Inizializzazione casuale di $\mathbf{w}$
+\FOR{$i = 0$ \TO $n_{\text{iter}} - 1$}
+    \STATE Estrai casualmente senza reinserimento $B$ campioni $\{(\mathbf{x}^{(j)}, t^{(j)})\}_{j=0}^{B-1}$ da $\mathcal{D}_{\text{training}}$
+    \STATE $\mathbf{w} \leftarrow \mathbf{w} - \frac{\alpha}{B} \sum_{j=0}^{B-1} \nabla_{\mathbf{w}} \frac{1}{2}\left(h_{\mathbf{w}}(\mathbf{x}^{(j)}) - t^{(j)}\right)^2$
+\ENDFOR
+\RETURN $\mathbf{w}$
+\end{algorithmic}
+\end{algorithm}
+```
+
+L'intero impianto algoritmico dipende dalla nostra capacità di calcolare in modo esatto ed efficiente il gradiente $\nabla_{\mathbf{w}} L(\mathbf{w})$, compito affidato all'algoritmo di __Backpropagation__.
 
 ## Teoria e Derivazione Analitica di Backpropagation
 
@@ -311,7 +339,80 @@ $$
 \frac{\partial L}{\partial w_{ji}^{[1]}} = \delta_j^{[1]} x_i, \qquad \frac{\partial L}{\partial b_j^{[1]}} = \delta_j^{[1]}
 $$
 
-Il gradiente di un peso è semplicemente il prodotto tra il segnale di errore del neurone di arrivo e il segnale di attivazione del neurone di partenza.
+Il gradiente di un peso è semplicemente il prodotto tra il segnale di errore del neurone di arrivo e il segnale di attivazione del neurone di partenza. Poiché i termini $(\hat{t} - t)$, $w_j^{[2]}$ e $\mathbb{I}(z_j^{[1]} \ge 0)$ sono condivisi tra più derivate parziali, possiamo riorganizzare il calcolo nella procedura di Backpropagation per rete bistrato.
+
+```pseudo
+\begin{algorithm}
+\caption{Backpropagation per Rete Neurale a Due Strati (Forma Scalare)}
+\begin{algorithmic}
+\REQUIRE Campione $(\mathbf{x}, t)$ con $\mathbf{x} \in \mathbb{R}^D$, parametri dello strato nascosto e di uscita
+\ENSURE Derivate parziali della perdita rispetto a tutti i parametri
+\STATE Esegui il passo forward calcolando $z_1^{[1]}, \dots, z_m^{[1]}$, $a_1, \dots, a_m$ e $\hat{t}$
+\STATE $\delta_o \leftarrow \frac{\partial L}{\partial \hat{t}} = \hat{t} - t$
+\FOR{$j = 1$ \TO $m$}
+    \STATE $\delta_j \leftarrow \frac{\partial L}{\partial z_j^{[1]}} = (\hat{t} - t) w_j^{[2]} \cdot \mathbb{I}(z_j^{[1]} \ge 0)$
+    \FOR{$i = 0$ \TO $D-1$}
+        \STATE $\frac{\partial L}{\partial w_{ji}^{[1]}} \leftarrow \delta_j x_i$
+    \ENDFOR
+    \STATE $\frac{\partial L}{\partial b_j^{[1]}} \leftarrow \delta_j$
+    \STATE $\frac{\partial L}{\partial w_j^{[2]}} \leftarrow \delta_o a_j$
+\ENDFOR
+\STATE $\frac{\partial L}{\partial b^{[2]}} \leftarrow \delta_o$
+\RETURN Tutte le derivate parziali calcolate
+\end{algorithmic}
+\end{algorithm}
+```
+
+### Backpropagation Vettorizzata per Rete Bistrato
+
+Per rendere il calcolo computazionalmente più efficiente, riscriviamo le equazioni della rete a due strati in forma matriciale compatta:
+
+$$
+\begin{aligned}
+\mathbf{z}^{[1]} &= \mathbf{W}^{[1]} \mathbf{x} + \mathbf{b}^{[1]} \in \mathbb{R}^{m} \\
+\mathbf{a}^{[1]} &= \mathrm{ReLU}(\mathbf{z}^{[1]}) \in \mathbb{R}^{m} \\
+\hat{t} &= \mathbf{W}^{[2]} \mathbf{a}^{[1]} + b^{[2]} \\
+L &= \frac{1}{2}(\hat{t} - t)^2
+\end{aligned}
+$$
+
+dove $\mathbf{W}^{[1]} \in \mathbb{R}^{m \times D}$ e $\mathbf{W}^{[2]} \in \mathbb{R}^{1 \times m}$ è la matrice riga dei pesi di uscita. Ricordando che la derivata di uno scalare $L$ rispetto a una matrice $\mathbf{W} \in \mathbb{R}^{m \times D}$ produce una matrice di dimensioni $m \times D$ contenente le derivate elemento per elemento $\frac{\partial L}{\partial W_{ij}}$, otteniamo per lo strato di uscita (ponendo $\delta^{[2]} = \frac{\partial L}{\partial \hat{t}} = \hat{t} - t$):
+
+$$
+\frac{\partial L}{\partial \mathbf{W}^{[2]}} = \frac{\partial L}{\partial \hat{t}} \frac{\partial \hat{t}}{\partial \mathbf{W}^{[2]}} = \delta^{[2]} (\mathbf{a}^{[1]})^T \in \mathbb{R}^{1 \times m}, \qquad \frac{\partial L}{\partial b^{[2]}} = \delta^{[2]}
+$$
+
+Per lo strato nascosto, definiamo il vettore di errore $\boldsymbol{\delta}^{[1]} = \frac{\partial L}{\partial \mathbf{z}^{[1]}}$ applicando la regola della catena vettoriale:
+
+$$
+\boldsymbol{\delta}^{[1]} = \frac{\partial L}{\partial \hat{t}} \frac{\partial \hat{t}}{\partial \mathbf{a}^{[1]}} \odot \frac{\partial \mathbf{a}^{[1]}}{\partial \mathbf{z}^{[1]}} = \left( (\mathbf{W}^{[2]})^T \delta^{[2]} \right) \odot \mathbb{I}(\mathbf{z}^{[1]} \ge 0) \in \mathbb{R}^{m \times 1}
+$$
+
+dove $\odot$ indica il prodotto elemento per elemento (_Hadamard_). Possiamo quindi ricavare i gradienti dello strato nascosto mediante un prodotto esterno:
+
+$$
+\frac{\partial L}{\partial \mathbf{W}^{[1]}} = \boldsymbol{\delta}^{[1]} \mathbf{x}^T \in \mathbb{R}^{m \times D}, \qquad \frac{\partial L}{\partial \mathbf{b}^{[1]}} = \boldsymbol{\delta}^{[1]} \in \mathbb{R}^{m}
+$$
+
+Riassumiamo l'intera procedura vettorizzata nel seguente algoritmo:
+
+```pseudo
+\begin{algorithm}
+\caption{Backpropagation Vettorizzata per Rete Neurale a Due Strati}
+\begin{algorithmic}
+\REQUIRE Campione $(\mathbf{x}, t)$ con $\mathbf{x} \in \mathbb{R}^D$, parametri $\{\mathbf{W}^{[1]}, \mathbf{b}^{[1]}, \mathbf{W}^{[2]}, b^{[2]}\}$
+\ENSURE Gradienti rispetto alle matrici dei pesi e ai vettori di bias
+\STATE Esegui il passo forward calcolando $\mathbf{z}^{[1]} \in \mathbb{R}^m$, $\mathbf{a}^{[1]} \in \mathbb{R}^m$ e $\hat{t}$
+\STATE $\delta^{[2]} \leftarrow \frac{\partial L}{\partial \hat{t}} = \hat{t} - t$
+\STATE $\boldsymbol{\delta}^{[1]} \leftarrow \left( (\mathbf{W}^{[2]})^T \delta^{[2]} \right) \odot \mathbb{I}(\mathbf{z}^{[1]} \ge 0)$
+\STATE $\frac{\partial L}{\partial \mathbf{W}^{[2]}} \leftarrow \delta^{[2]} (\mathbf{a}^{[1]})^T \in \mathbb{R}^{1 \times m}$
+\STATE $\frac{\partial L}{\partial b^{[2]}} \leftarrow \delta^{[2]}$
+\STATE $\frac{\partial L}{\partial \mathbf{W}^{[1]}} \leftarrow \boldsymbol{\delta}^{[1]} \mathbf{x}^T \in \mathbb{R}^{m \times D}$
+\STATE $\frac{\partial L}{\partial \mathbf{b}^{[1]}} \leftarrow \boldsymbol{\delta}^{[1]} \in \mathbb{R}^m$
+\RETURN $\left\{\frac{\partial L}{\partial \mathbf{W}^{[1]}}, \frac{\partial L}{\partial \mathbf{b}^{[1]}}, \frac{\partial L}{\partial \mathbf{W}^{[2]}}, \frac{\partial L}{\partial b^{[2]}}\right\}$
+\end{algorithmic}
+\end{algorithm}
+```
 
 ## Algoritmo Generale di Backpropagation
 

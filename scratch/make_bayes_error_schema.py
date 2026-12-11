@@ -32,9 +32,9 @@ ax.fill_between(x[x <= x_star], 0, p_x_c2[x <= x_star], color='#E53E3E', alpha=0
 
 # Vertical line soglia ottima
 ax.axvline(x_star, color='#2D3748', ls='--', lw=2.0)
-ax.text(x_star, 0.17, r' Soglia Ottima $x^*$' + '\n' + r' $p(\mathbf{x}, \mathcal{C}_1) = p(\mathbf{x}, \mathcal{C}_2)$',
-        fontsize=9.5, weight='bold', color='#1A202C', ha='left',
-        bbox=dict(boxstyle='round,pad=0.25', facecolor='#EDF2F7', edgecolor='#CBD5E0', lw=1.2))
+ax.text(x_star, 0.195, r'Soglia Ottima $x^*$' + '\n' + r'$p(\mathbf{x}, \mathcal{C}_1) = p(\mathbf{x}, \mathcal{C}_2)$',
+        fontsize=9.2, weight='bold', color='#1A202C', ha='center', va='top',
+        bbox=dict(boxstyle='round,pad=0.28', facecolor='#EDF2F7', edgecolor='#CBD5E0', lw=1.2))
 
 # Regioni di decisione
 ax.text(-0.5, 0.015, r'Regione $\mathcal{R}_1$' + '\n' + r'Decidi $\mathcal{C}_1$',
@@ -47,11 +47,11 @@ ax.text(5.5, 0.015, r'Regione $\mathcal{R}_2$' + '\n' + r'Decidi $\mathcal{C}_2$
 # Decorazione
 ax.set_title('Bayesian Error Rate: Limite Inferiore Teorico dell\'Errore di Classificazione', fontsize=11.5, weight='bold', pad=12, color='#1A202C')
 ax.set_xlabel('Spazio delle Feature $x$', fontsize=10.5, weight='bold')
-ax.set_ylabel('Densita Congiunta $p(x, \mathcal{C}_k)$', fontsize=10.5, weight='bold')
+ax.set_ylabel(r'Densita Congiunta $p(x, \mathcal{C}_k)$', fontsize=10.5, weight='bold')
 ax.legend(loc='upper right', fontsize=8.8, framealpha=0.95)
 ax.grid(True, ls=':', color='#CBD5E0', alpha=0.6)
-ax.set_ylim(bottom=0)
+ax.set_ylim(0, 0.205)
 
 plt.tight_layout()
-plt.savefig('Anno 1/Machine Learning/immagini/fig_ex_4_bayesian_error_rate.png', dpi=300, facecolor='white')
+plt.savefig('Anno 1/Machine Learning/immagini/fig_ex_4_bayesian_error_rate.svg', facecolor='white')
 print('OK: Bayesian Error Rate schema generated')

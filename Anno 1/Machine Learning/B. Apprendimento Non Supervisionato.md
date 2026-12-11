@@ -232,23 +232,35 @@ Per individuare il valore ottimale applichiamo il __Metodo del Gomito__ (_Elbow 
 4. Oltre il numero naturale di cluster, aggiungere ulteriori centri produce un rendimento marginale decrescente ($\Delta J = J^*(K) - J^*(K+1)$ si riduce vistosamente), poiché l'algoritmo si limita a frammentare partizioni già compatte;
 5. Individuiamo il "punto di gomito" (_elbow point_), definito come il punto di flesso oltre il quale la curva si appiattisce. Tale valore rappresenta il miglior compromesso tra compattezza geometrica e parsimonia parametrica del modello.
 
-## Variante Robusta K-Medoids
+## Variante K-Medoids
 
-L'algoritmo K-Means convenzionale manifesta un'elevata sensibilità alla presenza di __outlier__ e rumore a code pesanti. Poiché la distorsione impiega la norma euclidea quadratica, un singolo punto anomalo $\mathbf{x}_{\text{out}}$ collocato a grande distanza $R \gg 1$ esercita una forza di attrazione proporzionale a $R$, trascinando sensibilmente il baricentro $\boldsymbol{\mu}_k$ lontano dalla reale concentrazione dei dati.
+In alcune situazioni non è possibile o ragionevole rappresentare il centroide di un cluster come la media aritmetica dei campioni assegnati al gruppo (ad esempio con feature categoriche o in presenza di disturbi). Una soluzione alternativa consiste nello scegliere uno dei campioni effettivi del dataset come rappresentante del cluster: in questo caso i centri prendono il nome di __medoidi__ (__Medoids__) e l'algoritmo corrispondente è __K-Medoids__.
 
-Per garantire robustezza statistica introduciamo l'algoritmo __K-Medoids__ (implementato tipicamente nella procedura PAM, _Partitioning Around Medoids_):
-- Sostituiamo i centroidi continui astratti $\boldsymbol{\mu}_k \in \mathbb{R}^D$ con i __medoidi__ $\mathbf{m}_k \in \mathcal{D}$, vincolando i centri dei cluster a coincidere tassativamente con osservazioni reali del dataset;
-- Definiamo una funzione di costo basata su una metrica di dissimilarità arbitraria $\mathcal{V}(\mathbf{x}^{(i)}, \mathbf{x}^{(j)})$, quale ad esempio la norma $L_1$ (distanza di Manhattan $\|\mathbf{x} - \mathbf{y}\|_1$), la dissimilarità del coseno o distanze su grafi;
-- Il medoide del cluster $k$ è il campione interno al gruppo che minimizza la somma delle dissimilarità verso tutti gli altri punti assegnati:
+La procedura di addestramento è molto simile a quella di K-Means:
+- In fase di inizializzazione, i medoidi $\boldsymbol{\mu}_1, \dots, \boldsymbol{\mu}_K$ vengono scelti selezionando $K$ campioni casuali dal dataset di addestramento $\mathcal{D}_{\text{training}}$;
+- Nella fase di assegnamento, ciascun campione viene associato al medoide più vicino secondo la metrica adottata;
+- Nella fase di aggiornamento, si calcola la media aritmetica $\bar{\mathbf{x}}_j$ dei campioni assegnati al cluster $j$ e si sceglie come nuovo medoide $\boldsymbol{\mu}_j$ il campione più vicino a tale media.
 
-$$
-\mathbf{m}_k = \arg\min_{\mathbf{x} \in \mathcal{C}_k} \sum_{\mathbf{x}^{(i)} \in \mathcal{C}_k} \mathcal{V}(\mathbf{x}^{(i)}, \mathbf{x})
-$$
-
-- Nel semipasso di aggiornamento, valutiamo se scambiare un medoide corrente con un punto non medoide riduca il costo totale, accettando la sostituzione che massimizza il decremento di dissimilarità.
-
-> [!NOTE] Mediana vs Media: Perché K-Medoids è Immune agli Outlier
-> Nel calcolo della media $L_2$, l'influenza di un punto cresce linearmente con la sua deviazione: il suo punto di rottura (_breakdown point_) è pari a 0, poiché un singolo valore anomalo arbitrariamente grande può corrompere l'intera stima. K-Medoids con metrica $L_1$ realizza l'equivalente multidimensionale della __mediana campionaria__, che vanta un breakdown point del 50%: la posizione del medoide rimane inalterata finché la maggioranza dei campioni locali preserva la propria configurazione. Lo svantaggio risiede nella complessità computazionale, che scala quadraticamente con la cardinalità dei singoli cluster.
+```pseudo
+\begin{algorithm}
+\caption{Algoritmo K-Medoids}
+\begin{algorithmic}
+\REQUIRE Dataset di addestramento $\mathcal{D}_{\text{training}} = \{\mathbf{x}^{(0)}, \mathbf{x}^{(1)}, \dots, \mathbf{x}^{(N-1)}\}$ con $\mathbf{x}^{(i)} \in \mathbb{R}^D$, numero di cluster $K$
+\ENSURE Medoidi ottimali $\{\boldsymbol{\mu}_1, \dots, \boldsymbol{\mu}_K\} \subset \mathcal{D}_{\text{training}}$ e assegnamenti $\{c^{(i)}\}_{i=0}^{N-1}$
+\STATE Inizializza i medoidi $\boldsymbol{\mu}_1, \boldsymbol{\mu}_2, \dots, \boldsymbol{\mu}_K$ scegliendo $K$ campioni casuali da $\mathcal{D}_{\text{training}}$
+\REPEAT
+    \FORALL{$\mathbf{x}^{(i)} \in \mathcal{D}_{\text{training}}$}
+        \STATE $c^{(i)} \leftarrow \arg\min_{j \in \{1, \dots, K\}} \|\mathbf{x}^{(i)} - \boldsymbol{\mu}_j\|$
+    \ENDFOR
+    \FOR{$j = 1$ \TO $K$}
+        \STATE $\bar{\mathbf{x}}_j \leftarrow \frac{\sum_{i=0}^{N-1} \mathbb{I}(c^{(i)} = j)\,\mathbf{x}^{(i)}}{\sum_{i=0}^{N-1} \mathbb{I}(c^{(i)} = j)}$
+        \STATE $\boldsymbol{\mu}_j \leftarrow \arg\min_{\mathbf{x}^{(i)} : c^{(i)} = j} \|\mathbf{x}^{(i)} - \bar{\mathbf{x}}_j\|$
+    \ENDFOR
+\UNTIL{i medoidi $\{\boldsymbol{\mu}_j\}$ non variano più}
+\RETURN $\{\boldsymbol{\mu}_1, \dots, \boldsymbol{\mu}_K\}, \{c^{(i)}\}_{i=0}^{N-1}$
+\end{algorithmic}
+\end{algorithm}
+```
 
 ## Modelli a Mistura di Gaussiane
 
